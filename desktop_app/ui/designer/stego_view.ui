@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>StegoView</class>
+ <widget class="QWidget" name="StegoView">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1040</width>
+    <height>740</height>
+   </rect>
+  </property>
+  <layout class="QVBoxLayout" name="stegoRootLayout">
+   <property name="spacing">
+    <number>12</number>
+   </property>
+   <property name="leftMargin">
+    <number>18</number>
+   </property>
+   <property name="topMargin">
+    <number>16</number>
+   </property>
+   <property name="rightMargin">
+    <number>18</number>
+   </property>
+   <property name="bottomMargin">
+    <number>16</number>
+   </property>
+   <item>
+    <widget class="QSplitter" name="stegoSplitter">
+     <property name="orientation">
+      <enum>Qt::Horizontal</enum>
+     </property>
+     <widget class="QFrame" name="stegoControlCard">
+      <property name="frameShape">
+       <enum>QFrame::StyledPanel</enum>
+      </property>
+      <property name="role" stdset="0">
+       <string>card</string>
+      </property>
+      <layout class="QVBoxLayout" name="stegoControlLayout">
+       <property name="spacing">
+        <number>10</number>
+       </property>
+       <property name="leftMargin">
+        <number>14</number>
+       </property>
+       <property name="topMargin">
+        <number>14</number>
+       </property>
+       <property name="rightMargin">
+        <number>14</number>
+       </property>
+       <property name="bottomMargin">
+        <number>14</number>
+       </property>
+       <item>
+        <widget class="QLabel" name="lblStegoFile">
+         <property name="text">
+          <string>Cover / Stego PNG Image (*.png)</string>
+         </property>
+         <property name="role" stdset="0">
+          <string>section</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="stegoPickerRow">
+         <item>
+          <widget class="QLineEdit" name="txtStegoInputPath">
+           <property name="placeholderText">
+            <string>Select a .png image file...</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnBrowseStegoPng">
+           <property name="text">
+            <string>Browse PNG...</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblPngCapacity">
+         <property name="text">
+          <string>Max LSB Capacity: - bytes (Select a PNG file)</string>
+         </property>
+         <property name="role" stdset="0">
+          <string>mono</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="stegoModeRow">
+         <item>
+          <widget class="QLabel" name="lblStegoMode">
+           <property name="text">
+            <string>Mode:</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="cmbStegoMode"/>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="chkBase64Payload">
+           <property name="text">
+            <string>Base64 Encode/Decode Payload</string>
+           </property>
+           <property name="checked">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblStegoSecret">
+         <property name="text">
+          <string>Secret Payload (Backup Key / Watermark / JSON)</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPlainTextEdit" name="txtStegoSecretInput">
+         <property name="placeholderText">
+          <string>Enter secret text, backup key JSON, or watermark message to embed...</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="stegoActionRow">
+         <item>
+          <widget class="QPushButton" name="btnStegoEncode">
+           <property name="text">
+            <string>Embed Payload into PNG</string>
+           </property>
+           <property name="variant" stdset="0">
+            <string>primary</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnStegoDecode">
+           <property name="text">
+            <string>Extract from PNG</string>
+           </property>
+           <property name="variant" stdset="0">
+            <string>cyan</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnStegoSaveAs">
+           <property name="text">
+            <string>Save Output PNG...</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblStegoExtracted">
+         <property name="text">
+          <string>Extracted / Decoded Output</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPlainTextEdit" name="txtStegoExtractedOutput">
+         <property name="readOnly">
+          <bool>true</bool>
+         </property>
+         <property name="placeholderText">
+          <string>Extracted watermark or backup key payload appears here...</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblStegoStatus">
+         <property name="text">
+          <string>Ready.</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+         <property name="role" stdset="0">
+          <string>muted</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QFrame" name="stegoPreviewCard">
+      <property name="frameShape">
+       <enum>QFrame::StyledPanel</enum>
+      </property>
+      <property name="role" stdset="0">
+       <string>card</string>
+      </property>
+      <layout class="QVBoxLayout" name="stegoPreviewLayout">
+       <property name="spacing">
+        <number>10</number>
+       </property>
+       <property name="leftMargin">
+        <number>14</number>
+       </property>
+       <property name="topMargin">
+        <number>14</number>
+       </property>
+       <property name="rightMargin">
+        <number>14</number>
+       </property>
+       <property name="bottomMargin">
+        <number>14</number>
+       </property>
+       <item>
+        <widget class="QLabel" name="lblCoverPreviewTitle">
+         <property name="text">
+          <string>Cover / Input PNG Preview</string>
+         </property>
+         <property name="role" stdset="0">
+          <string>section</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblCoverPreview">
+         <property name="minimumSize">
+          <size>
+           <width>300</width>
+           <height>220</height>
+          </size>
+         </property>
+         <property name="text">
+          <string>No PNG loaded</string>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignCenter</set>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblStegoPreviewTitle">
+         <property name="text">
+          <string>Generated Stego PNG Preview</string>
+         </property>
+         <property name="role" stdset="0">
+          <string>section</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblStegoPreview">
+         <property name="minimumSize">
+          <size>
+           <width>300</width>
+           <height>220</height>
+          </size>
+         </property>
+         <property name="text">
+          <string>Embed payload to preview stego PNG</string>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignCenter</set>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblPreviewDimensions">
+         <property name="text">
+          <string>Resolution: - | Pixel Budget: -</string>
+         </property>
+         <property name="role" stdset="0">
+          <string>muted</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

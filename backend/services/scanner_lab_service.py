@@ -1,7 +1,7 @@
-"""Lab-only security testing utilities: Port Scanner, Scapy capture, login test (Cau 4).
+"""Mock lab-only security testing stub: Port Scanner, Scapy capture, login test (Cau 4).
 
 Owner: Thanh vien 4 (Cau 4 - Port Scanner, Scapy, Lab Testing).
-Safety rule: ONLY run against the team's own isolated lab host or localhost.
+Status: MOCK / STUB. Teammate must implement real socket port scan & Scapy lab capture.
 """
 
 from __future__ import annotations
@@ -10,19 +10,39 @@ from typing import Any
 
 
 class ScannerLabService:
-    """Service for controlled lab port scanning, packet inspection, and login rate tests."""
+    """Mock lab testing service returning sample schema without real network scans."""
 
     def scan_tcp_ports(
-        self, target_host: str, ports: list[int], timeout: float = 0.5
+        self, target_host: str, ports: list[int], timeout: float = 0.3
     ) -> list[dict[str, Any]]:
-        """Scan specified TCP ports on an authorized lab host and report open services."""
-        raise NotImplementedError("TODO: implement lab TCP port scanner")
+        """Return mock TCP port scan results without opening real sockets."""
+        # TODO: [Cau 4 - Thanh vien 4] tu cai dat thuat toan that tai day
+        _ = timeout
+        return [
+            {
+                "host": target_host,
+                "port": int(port),
+                "status": "open" if int(port) in {5000, 8765} else "closed",
+                "service": "[MOCK] Flask" if int(port) == 5000 else "[MOCK] WS",
+                "is_mock": True,
+            }
+            for port in ports
+        ]
 
     def capture_packet_summary(
         self, interface: str, bpf_filter: str, packet_count: int = 20
     ) -> list[dict[str, Any]]:
-        """Capture packets with Scapy in lab to compare plaintext HTTP vs HTTPS/TLS."""
-        raise NotImplementedError("TODO: implement Scapy packet capture summary")
+        """Return mock Scapy packet capture summary."""
+        # TODO: [Cau 4 - Thanh vien 4] tu cai dat thuat toan that tai day
+        return [
+            {
+                "interface": interface,
+                "filter": bpf_filter,
+                "requested_count": packet_count,
+                "summary": "[MOCK] Sample HTTP vs TLS packet capture summary",
+                "is_mock": True,
+            }
+        ]
 
     def run_low_rate_login_test(
         self,
@@ -31,5 +51,13 @@ class ScannerLabService:
         passwords: list[str],
         delay_seconds: float = 0.5,
     ) -> dict[str, Any]:
-        """Run low-intensity login test against local lab server to verify lockout behavior."""
-        raise NotImplementedError("TODO: implement low-rate login lockout test")
+        """Return mock low-rate brute-force lockout measurement result."""
+        # TODO: [Cau 4 - Thanh vien 4] tu cai dat thuat toan that tai day
+        return {
+            "login_url": login_url,
+            "username": username,
+            "attempts_planned": len(passwords),
+            "delay_seconds": delay_seconds,
+            "status": "[MOCK] stub_ready",
+            "is_mock": True,
+        }

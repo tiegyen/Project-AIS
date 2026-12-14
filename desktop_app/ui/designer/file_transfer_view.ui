@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>FileTransferView</class>
+ <widget class="QWidget" name="FileTransferView">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1040</width>
+    <height>740</height>
+   </rect>
+  </property>
+  <layout class="QVBoxLayout" name="transferRootLayout">
+   <property name="spacing">
+    <number>12</number>
+   </property>
+   <property name="leftMargin">
+    <number>18</number>
+   </property>
+   <property name="topMargin">
+    <number>16</number>
+   </property>
+   <property name="rightMargin">
+    <number>18</number>
+   </property>
+   <property name="bottomMargin">
+    <number>16</number>
+   </property>
+   <item>
+    <widget class="QLabel" name="lblIntegrityWarning">
+     <property name="text">
+      <string>INTEGRITY / SIGNATURE WARNING</string>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+     <property name="alert" stdset="0">
+      <string>danger</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QFrame" name="uploadControlCard">
+     <property name="frameShape">
+      <enum>QFrame::StyledPanel</enum>
+     </property>
+     <property name="role" stdset="0">
+      <string>card</string>
+     </property>
+     <layout class="QHBoxLayout" name="uploadControlLayout">
+      <property name="spacing">
+       <number>8</number>
+      </property>
+      <property name="leftMargin">
+       <number>14</number>
+      </property>
+      <property name="topMargin">
+       <number>12</number>
+      </property>
+      <property name="rightMargin">
+       <number>14</number>
+      </property>
+      <property name="bottomMargin">
+       <number>12</number>
+      </property>
+      <item>
+       <widget class="QLabel" name="lblUploadFile">
+        <property name="text">
+         <string>Local File:</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="txtTransferFilePath">
+        <property name="placeholderText">
+         <string>Select a local file to encrypt and upload...</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnBrowseUploadFile">
+        <property name="text">
+         <string>Browse...</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnWsUpload">
+        <property name="text">
+         <string>WS Chunked Upload</string>
+        </property>
+        <property name="variant" stdset="0">
+         <string>primary</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnRestUpload">
+        <property name="text">
+         <string>REST Upload (Cau 1)</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnRefreshFiles">
+        <property name="text">
+         <string>Refresh Vault</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QSplitter" name="transferSplitter">
+     <property name="orientation">
+      <enum>Qt::Horizontal</enum>
+     </property>
+     <widget class="QFrame" name="vaultFilesCard">
+      <property name="frameShape">
+       <enum>QFrame::StyledPanel</enum>
+      </property>
+      <property name="role" stdset="0">
+       <string>card</string>
+      </property>
+      <layout class="QVBoxLayout" name="vaultFilesLayout">
+       <property name="spacing">
+        <number>10</number>
+       </property>
+       <property name="leftMargin">
+        <number>12</number>
+       </property>
+       <property name="topMargin">
+        <number>12</number>
+       </property>
+       <property name="rightMargin">
+        <number>12</number>
+       </property>
+       <property name="bottomMargin">
+        <number>12</number>
+       </property>
+       <item>
+        <widget class="QLabel" name="lblVaultFilesHeader">
+         <property name="text">
+          <string>Vault Files (Zero-Knowledge Ciphertext Storage)</string>
+         </property>
+         <property name="role" stdset="0">
+          <string>section</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="tblVaultFiles">
+         <property name="editTriggers">
+          <set>QAbstractItemView::NoEditTriggers</set>
+         </property>
+         <property name="selectionBehavior">
+          <enum>QAbstractItemView::SelectRows</enum>
+         </property>
+         <property name="selectionMode">
+          <enum>QAbstractItemView::SingleSelection</enum>
+         </property>
+         <property name="alternatingRowColors">
+          <bool>true</bool>
+         </property>
+         <column>
+          <property name="text">
+           <string>ID</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Filename</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Size</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>SHA-256</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Verify</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Created At</string>
+          </property>
+         </column>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="downloadActionLayout">
+         <property name="spacing">
+          <number>8</number>
+         </property>
+         <item>
+          <widget class="QCheckBox" name="chkTamperTest">
+           <property name="text">
+            <string>Simulate Tamper Test (Corrupt Download)</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="downloadSpacer">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>20</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnWsDownload">
+           <property name="text">
+            <string>WS Chunked Download</string>
+           </property>
+           <property name="variant" stdset="0">
+            <string>cyan</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnRestDownload">
+           <property name="text">
+            <string>REST Download (Cau 1)</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnVerifyFile">
+           <property name="text">
+            <string>Verify Signature</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QProgressBar" name="progressTransfer">
+         <property name="value">
+          <number>0</number>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblTransferPhase">
+         <property name="text">
+          <string>Idle - ready for chunked DH + AES-GCM transfer.</string>
+         </property>
+         <property name="role" stdset="0">
+          <string>mono</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QFrame" name="telemetryShareCard">
+      <property name="frameShape">
+       <enum>QFrame::StyledPanel</enum>
+      </property>
+      <property name="role" stdset="0">
+       <string>card</string>
+      </property>
+      <layout class="QVBoxLayout" name="telemetryShareLayout">
+       <property name="spacing">
+        <number>10</number>
+       </property>
+       <property name="leftMargin">
+        <number>12</number>
+       </property>
+       <property name="topMargin">
+        <number>12</number>
+       </property>
+       <property name="rightMargin">
+        <number>12</number>
+       </property>
+       <property name="bottomMargin">
+        <number>12</number>
+       </property>
+       <item>
+        <widget class="QLabel" name="lblShareHeader">
+         <property name="text">
+          <string>Zero-Knowledge File Share &amp; Revocation</string>
+         </property>
+         <property name="role" stdset="0">
+          <string>section</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLineEdit" name="txtShareRecipient">
+         <property name="placeholderText">
+          <string>Recipient username (e.g. user2)</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLineEdit" name="txtWrappedKeyB64">
+         <property name="placeholderText">
+          <string>Recipient wrapped key Base64 (leave empty to auto-wrap with recipient public key)</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="shareBtnsLayout">
+         <item>
+          <widget class="QPushButton" name="btnShareFile">
+           <property name="text">
+            <string>Share File</string>
+           </property>
+           <property name="variant" stdset="0">
+            <string>primary</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnRevokeShare">
+           <property name="text">
+            <string>Revoke Share</string>
+           </property>
+           <property name="variant" stdset="0">
+            <string>danger</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblShareStatus">
+         <property name="text">
+          <string>Select a vault file to download, verify, share, or revoke.</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+         <property name="role" stdset="0">
+          <string>muted</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblTelemetryHeader">
+         <property name="text">
+          <string>DH / AES-GCM / Nonce / SHA-256 / Signature Log</string>
+         </property>
+         <property name="role" stdset="0">
+          <string>section</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPlainTextEdit" name="txtTransferLog">
+         <property name="readOnly">
+          <bool>true</bool>
+         </property>
+         <property name="placeholderText">
+          <string>WebSocket handshake, chunk nonce, AES-GCM, SHA-256, and signature logs appear here...</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

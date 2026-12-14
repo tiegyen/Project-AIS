@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | Secure File Vault{% endblock %}
+{% block page_title %}Giám sát Hệ thống & Cảnh báo Bảo mật{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <div class="d-flex align-items-center gap-2">
+    <span id="liveStatusBadge" class="vault-badge vault-badge-green">
+      <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 18.364a9 9 0 010-12.728m12.728 0a9 9 0 010 12.728m-9.9-2.829a5 5 0 010-7.07m7.072 0a5 5 0 010 7.07M13 12a1 1 0 11-2 0 1 1 0 012 0z" />
+      </svg>
+      <span>Live Polling (4s)</span>
+    </span>
+    <span class="small text-vault-muted">
+      Cập nhật: <span id="lastUpdatedAt" class="font-mono">-</span>
+    </span>
+  </div>
+
+  <div class="d-flex align-items-center gap-2">
+    <button id="btnTogglePolling" type="button" class="btn btn-sm btn-vault-outline">
+      Tạm dừng Polling
+    </button>
+    <button id="btnRefreshMonitoring" type="button" class="btn btn-sm btn-vault-cyan d-inline-flex align-items-center gap-1">
+      <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+      </svg>
+      <span>Làm mới ngay</span>
+    </button>
+  </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="vault-kpi-card h-100">
+      <div class="d-flex align-items-start justify-content-between">
+        <div>
+          <div class="vault-kpi-label">CPU Usage</div>
+          <div id="kpiCpu" class="vault-kpi-value mt-1">--%</div>
+        </div>
+        <span class="vault-kpi-icon green" aria-hidden="true">
+          <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+          </svg>
+        </span>
+      </div>
+      <div class="progress mt-3" style="height: 6px; background-color: var(--vault-surface);">
+        <div id="kpiCpuBar" class="progress-bar bg-success" role="progressbar" style="width: 0%;"></div>
+      </div>
+      <div id="kpiCpuNote" class="small text-vault-muted mt-2 font-mono">psutil telemetry</div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="vault-kpi-card h-100">
+      <div class="d-flex align-items-start justify-content-between">
+        <div>
+          <div class="vault-kpi-label">RAM Usage</div>
+          <div id="kpiRam" class="vault-kpi-value mt-1">--%</div>
+        </div>
+        <span class="vault-kpi-icon cyan" aria-hidden="true">
+          <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+          </svg>
+        </span>
+      </div>
+      <div class="progress mt-3" style="height: 6px; background-color: var(--vault-surface);">
+        <div id="kpiRamBar" class="progress-bar bg-info" role="progressbar" style="width: 0%;"></div>
+      </div>
+      <div id="kpiRamDetail" class="small text-vault-muted mt-2 font-mono">-- / -- MB</div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="vault-kpi-card h-100">
+      <div class="d-flex align-items-start justify-content-between">
+        <div>
+          <div class="vault-kpi-label">Connections</div>
+          <div id="kpiConnections" class="vault-kpi-value mt-1">--</div>
+        </div>
+        <span class="vault-kpi-icon amber" aria-hidden="true">
+          <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z" />
+          </svg>
+        </span>
+      </div>
+      <div id="kpiConnSource" class="small text-vault-muted mt-4 font-mono">Active network sockets</div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="vault-kpi-card h-100">
+      <div class="d-flex align-items-start justify-content-between">
+        <div>
+          <div class="vault-kpi-label">Security Alerts</div>
+          <div id="kpiAlertsCount" class="vault-kpi-value mt-1">0</div>
+        </div>
+        <span class="vault-kpi-icon red" aria-hidden="true">
+          <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+          </svg>
+        </span>
+      </div>
+      <div id="kpiTelegramState" class="small text-vault-muted mt-4 font-mono">Telegram & Rate Limit</div>
+    </div>
+  </div>
+</div>
+
+<!-- Chart & Telegram/Rate Limit Summary -->
+<div class="row g-4 mb-4">
+  <div class="col-12 col-xl-8">
+    <section class="vault-card h-100">
+      <div class="vault-card-header">
+        <h2 class="vault-card-title">
+          <svg class="icon-20 text-vault-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h4l3-8 4 14 3-6h4" />
+          </svg>
+          <span>Biểu đồ Tài nguyên Thời gian thực (CPU / RAM %)</span>
+        </h2>
+        <span class="vault-badge vault-badge-cyan font-mono">20 mẫu gần nhất</span>
+      </div>
+      <div class="vault-card-body">
+        <div class="vault-chart-wrap" style="height: 300px;">
+          <canvas id="monitoringLineChart"></canvas>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <section class="vault-card h-100">
+      <div class="vault-card-header">
+        <h2 class="vault-card-title">
+          <svg class="icon-20 text-vault-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Telegram & Rate Limit Policy</span>
+        </h2>
+      </div>
+      <div class="vault-card-body d-flex flex-column gap-3">
+        <div class="vault-surface p-3">
+          <div class="d-flex align-items-center justify-content-between mb-1">
+            <span class="small text-vault-muted">Kênh Telegram Bot</span>
+            <span id="telegramBadge" class="vault-badge vault-badge-muted">Đang kiểm tra</span>
+          </div>
+          <div id="telegramConfigDetail" class="small font-mono text-break mt-1">-</div>
+        </div>
+
+        <div class="vault-surface p-3">
+          <div class="d-flex align-items-center justify-content-between mb-1">
+            <span class="small text-vault-muted">Chống Spam Cảnh báo (Rate Limit)</span>
+            <span id="rateLimitBadge" class="vault-badge vault-badge-green">Active</span>
+          </div>
+          <div id="rateLimitDetail" class="small text-vault-muted mt-1">
+            Giới hạn gửi lặp lại theo từng nhóm sự kiện để tránh quá tải API.
+          </div>
+        </div>
+
+        <div class="vault-surface p-3">
+          <div class="small text-vault-muted mb-2">Truy cập nhanh quản trị</div>
+          <div class="d-grid gap-2">
+            <a href="{{ url_for('web_admin.admin_users') }}" class="btn btn-sm btn-vault-outline text-start">
+              Quản lý tài khoản & Mở khóa Lockout
+            </a>
+            <a href="{{ url_for('web_admin.admin_audit_logs') }}" class="btn btn-sm btn-vault-outline text-start">
+              Xem toàn bộ Audit Logs & Xuất CSV
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Alerts & Rate Limit History Table -->
+<section class="vault-card">
+  <div class="vault-card-header flex-wrap">
+    <h2 class="vault-card-title">
+      <svg class="icon-20 text-vault-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+      </svg>
+      <span>Cảnh báo Bảo mật, Telegram & Rate Limit</span>
+    </h2>
+    <span class="small text-vault-muted font-mono">Nguồn: /api/admin/alerts</span>
+  </div>
+  <div class="table-responsive">
+    <table class="vault-table">
+      <thead>
+        <tr>
+          <th>Thời gian</th>
+          <th>Nhóm / Category</th>
+          <th>Mức độ</th>
+          <th>Nội dung cảnh báo</th>
+          <th>Trạng thái gửi / Rate Limit</th>
+        </tr>
+      </thead>
+      <tbody id="alertsTableBody">
+        <tr>
+          <td colspan="5" class="text-center text-vault-muted py-4">Đang tải dữ liệu cảnh báo...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+<script src="{{ url_for('static', filename='js/admin_dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+
+{% block title %}Quản lý Người dùng | Secure File Vault{% endblock %}
+{% block page_title %}Quản lý Tài khoản & Trạng thái Khóa (Lockout){% endblock %}
+
+{% block content %}
+<div class="vault-card mb-4">
+  <div class="vault-card-body">
+    <div class="row g-3 align-items-end">
+      <div class="col-12 col-md-4">
+        <label for="userSearchInput" class="form-label">Tìm kiếm tài khoản</label>
+        <input id="userSearchInput" type="search" class="form-control" placeholder="Tìm theo username hoặc email..." />
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="userRoleFilter" class="form-label">Vai trò</label>
+        <select id="userRoleFilter" class="form-select">
+          <option value="">Tất cả</option>
+          <option value="admin">admin</option>
+          <option value="user">user</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="userStatusFilter" class="form-label">Trạng thái</label>
+        <select id="userStatusFilter" class="form-select">
+          <option value="">Tất cả</option>
+          <option value="locked">Đang bị khóa (Locked)</option>
+          <option value="active">Đang hoạt động</option>
+          <option value="inactive">Đã vô hiệu hóa</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-3 d-flex justify-content-md-end gap-2">
+        <button id="btnRefreshUsers" type="button" class="btn btn-vault-outline">Làm mới</button>
+        <button type="button" class="btn btn-vault-primary d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#createUserModal">
+          <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>Tạo User</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="vault-card">
+  <div class="vault-card-header">
+    <h2 class="vault-card-title">
+      <svg class="icon-20 text-vault-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m9-6.13a4 4 0 11-8 0 4 4 0 018 0z" />
+      </svg>
+      <span>Danh sách Tài khoản Hệ thống</span>
+    </h2>
+    <span id="usersCountBadge" class="vault-badge vault-badge-cyan font-mono">0 users</span>
+  </div>
+  <div class="table-responsive">
+    <table class="vault-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Username / Email</th>
+          <th>Vai trò</th>
+          <th>Trạng thái</th>
+          <th>Thất bại / Lockout</th>
+          <th>Ngày tạo</th>
+          <th class="text-end">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody id="usersTableBody">
+        <tr>
+          <td colspan="7" class="text-center text-vault-muted py-4">Đang tải danh sách người dùng...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Create User Modal -->
+<div class="modal fade" id="createUserModal" tabindex="-1" aria-labelledby="createUserModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="createUserForm">
+        <div class="modal-header">
+          <h3 class="modal-title h6 fw-bold" id="createUserModalLabel">Tạo tài khoản mới</h3>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body d-flex flex-column gap-3">
+          <div>
+            <label for="newUsername" class="form-label">Tên đăng nhập</label>
+            <input id="newUsername" name="username" type="text" class="form-control" required minlength="3" placeholder="vd: analyst1" />
+          </div>
+          <div>
+            <label for="newEmail" class="form-label">Email</label>
+            <input id="newEmail" name="email" type="email" class="form-control" placeholder="analyst1@securevault.local" />
+          </div>
+          <div>
+            <label for="newPassword" class="form-label">Mật khẩu ban đầu</label>
+            <input id="newPassword" name="password" type="password" class="form-control" required minlength="6" placeholder="Ít nhất 6 ký tự" />
+          </div>
+          <div>
+            <label for="newRole" class="form-label">Vai trò</label>
+            <select id="newRole" name="role" class="form-select">
+              <option value="user">user (Người dùng chuẩn)</option>
+              <option value="admin">admin (Quản trị viên)</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-vault-outline" data-bs-dismiss="modal">Hủy</button>
+          <button type="submit" class="btn btn-vault-primary">Tạo tài khoản</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function (window, document) {
+  "use strict";
+
+  let allUsers = [];
+
+  function renderUsers() {
+    const query = (document.getElementById("userSearchInput")?.value || "").trim().toLowerCase();
+    const roleFilter = document.getElementById("userRoleFilter")?.value || "";
+    const statusFilter = document.getElementById("userStatusFilter")?.value || "";
+    const tbody = document.getElementById("usersTableBody");
+    const countBadge = document.getElementById("usersCountBadge");
+
+    const filtered = allUsers.filter((u) => {
+      const hay = `${u.username || ""} ${u.email || ""}`.toLowerCase();
+      if (query && !hay.includes(query)) return false;
+      if (roleFilter && u.role !== roleFilter) return false;
+      if (statusFilter === "locked" && !u.is_locked) return false;
+      if (statusFilter === "active" && (!u.is_active || u.is_locked)) return false;
+      if (statusFilter === "inactive" && u.is_active) return false;
+      return true;
+    });
+
+    if (countBadge) countBadge.textContent = `${filtered.length} users`;
+    if (!tbody) return;
+
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center text-vault-muted py-4">Không tìm thấy tài khoản phù hợp.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered
+      .map((u) => {
+        const esc = window.VaultUI.escapeHtml;
+        const roleBadge =
+          u.role === "admin"
+            ? '<span class="vault-badge vault-badge-cyan font-mono">admin</span>'
+            : '<span class="vault-badge vault-badge-muted font-mono">user</span>';
+        const activeBadge = u.is_active
+          ? '<span class="vault-badge vault-badge-green">Active</span>'
+          : '<span class="vault-badge vault-badge-red">Disabled</span>';
+        const lockBadge = u.is_locked
+          ? `<span class="vault-badge vault-badge-red">Locked (${esc(u.failed_login_attempts || 0)})</span>`
+          : `<span class="font-mono small text-vault-muted">${esc(u.failed_login_attempts || 0)} lần sai</span>`;
+        const nextRole = u.role === "admin" ? "user" : "admin";
+        const unlockBtn =
+          u.is_locked || Number(u.failed_login_attempts || 0) > 0
+            ? `<button type="button" class="btn btn-sm btn-vault-amber" data-action="unlock" data-id="${u.id}">Mở khóa</button>`
+            : "";
+
+        return `
+          <tr>
+            <td class="font-mono text-vault-muted">#${esc(u.id)}</td>
+            <td>
+              <div class="fw-semibold">${esc(u.username)}</div>
+              <div class="small text-vault-muted font-mono">${esc(u.email || "-")}</div>
+            </td>
+            <td>${roleBadge}</td>
+            <td>${activeBadge}</td>
+            <td>${lockBadge}</td>
+            <td class="font-mono small">${esc(window.VaultUI.formatDateTime(u.created_at))}</td>
+            <td class="text-end">
+              <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                ${unlockBtn}
+                <button type="button" class="btn btn-sm btn-vault-outline" data-action="toggle-role" data-id="${u.id}" data-next-role="${nextRole}">
+                  Đổi -> ${nextRole}
+                </button>
+                <button type="button" class="btn btn-sm ${u.is_active ? "btn-vault-danger" : "btn-vault-cyan"}" data-action="toggle-active" data-id="${u.id}" data-next-active="${!u.is_active}">
+                  ${u.is_active ? "Khóa Active" : "Kích hoạt"}
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
+  async function loadUsers() {
+    try {
+      const res = await window.VaultUI.apiFetch("/api/admin/users");
+      const data = res.data || {};
+      allUsers = Array.isArray(data) ? data : data.users || [];
+      renderUsers();
+    } catch (err) {
+      if (err.status === 401 || err.status === 403) {
+        window.location.href = "/admin/login";
+        return;
+      }
+      window.VaultUI.toast(err.message || "Không thể tải danh sách user.", "error");
+    }
+  }
+
+  async function patchUser(userId, body, successMsg) {
+    try {
+      await window.VaultUI.apiFetch(`/api/admin/users/${userId}`, {
+        method: "PATCH",
+        body: body,
+      });
+      window.VaultUI.toast(successMsg, "success", 2600);
+      await loadUsers();
+    } catch (err) {
+      window.VaultUI.toast(err.message || "Cập nhật user thất bại.", "error");
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    loadUsers();
+
+    document.getElementById("userSearchInput")?.addEventListener("input", renderUsers);
+    document.getElementById("userRoleFilter")?.addEventListener("change", renderUsers);
+    document.getElementById("userStatusFilter")?.addEventListener("change", renderUsers);
+    document.getElementById("btnRefreshUsers")?.addEventListener("click", loadUsers);
+
+    document.getElementById("usersTableBody")?.addEventListener("click", function (ev) {
+      const btn = ev.target.closest("button[data-action]");
+      if (!btn) return;
+      const action = btn.getAttribute("data-action");
+      const userId = btn.getAttribute("data-id");
+      if (action === "unlock") {
+        patchUser(userId, { unlock: true }, "Đã mở khóa tài khoản.");
+      } else if (action === "toggle-role") {
+        const nextRole = btn.getAttribute("data-next-role");
+        patchUser(userId, { role: nextRole }, `Đã đổi quyền thành ${nextRole}.`);
+      } else if (action === "toggle-active") {
+        const nextActive = btn.getAttribute("data-next-active") === "true";
+        patchUser(
+          userId,
+          { is_active: nextActive },
+          nextActive ? "Đã kích hoạt tài khoản." : "Đã vô hiệu hóa tài khoản."
+        );
+      }
+    });
+
+    document.getElementById("createUserForm")?.addEventListener("submit", async function (ev) {
+      ev.preventDefault();
+      const username = document.getElementById("newUsername")?.value.trim();
+      const email = document.getElementById("newEmail")?.value.trim();
+      const password = document.getElementById("newPassword")?.value;
+      const role = document.getElementById("newRole")?.value || "user";
+
+      try {
+        await window.VaultUI.apiFetch("/api/admin/users", {
+          method: "POST",
+          body: { username, email, password, role },
+        });
+        window.VaultUI.toast(`Đã tạo tài khoản ${username}.`, "success");
+        ev.target.reset();
+        const modalEl = document.getElementById("createUserModal");
+        if (modalEl && window.bootstrap) {
+          window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+        }
+        await loadUsers();
+      } catch (err) {
+        window.VaultUI.toast(err.message || "Không thể tạo tài khoản.", "error");
+      }
+    });
+  });
+})(window, document);
+</script>
+{% endblock %}
