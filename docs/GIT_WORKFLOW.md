@@ -1,127 +1,109 @@
 # Quy Trình Làm Việc Git Nhóm 5 Thành Viên (Secure File Vault)
 
-Tài liệu này hướng dẫn 5 thành viên (**Tài**, **Thơ**, **Tú Anh**, **Thư**, **Nhi**) phối hợp trên Git để hạn chế xung đột mã nguồn (merge conflict) và tránh lộ khóa bí mật.
+Tài liệu này quy định cách làm việc trên Git cho 5 thành viên (**Tài**, **Thơ**, **Thư**, **Nhi**, **Tú Anh**) theo thống nhất của trưởng nhóm.
 
 ---
 
-## 1. Cấu trúc nhánh (Branch Model)
+## 1. Nguyên tắc bắt buộc về nhánh
 
-- `main`: Nhánh ổn định dùng để demo và đóng gói nộp bài. Tuyệt đối không push trực tiếp lên `main`.
-- `dev`: Nhánh tích hợp chung của cả nhóm. Tất cả tính năng mới đều tạo Pull Request (PR) vào `dev` trước.
-- Nhánh cá nhân (`feat/...`, `fix/...`, `docs/...`): Luôn tách từ `dev` mới nhất.
-
----
-
-## 2. Quy ước đặt tên nhánh
-
-Sử dụng chữ thường, nối từ bằng dấu gạch ngang (`-`), không dấu tiếng Việt:
-
-- `feat/<ten>-<chuc-nang>`: Thêm tính năng hoặc module mới.
-- `fix/<ten>-<loi>`: Sửa lỗi.
-- `docs/<ten>-<noi-dung>`: Cập nhật tài liệu, báo cáo, slide, sơ đồ.
-
-Ví dụ cho 5 thành viên:
-- `feat/tai-auth-flask-ui`
-- `feat/tho-cipher-caesar-vigenere`
-- `feat/tuanh-playfair-freq`
-- `feat/thu-rsa-miller-rabin`
-- `feat/nhi-ecc-hybrid-benchmark`
-- `fix/thu-chunk-nonce-validation`
-- `docs/tuanh-security-analysis`
+- Tuyệt đối **không** chỉnh sửa trực tiếp, không `git push`, không tạo Pull Request vào nhánh `main`.
+- Không sử dụng nhánh trung gian `dev`.
+- Mọi thành viên đều rẽ nhánh cá nhân trực tiếp từ `main`:
+  - Tên nhánh cá nhân theo mẫu: **`<Ten>-Mem<So>-Ex<Cau>`**
+  - Ví dụ:
+    - Thành viên 1 (Tài, Câu 1 + UI): `Tai-Mem01-Ex01`
+    - Thành viên 2 (Thơ, Câu 1/3): `Tho-Mem02-Ex01`
+    - Thành viên 3 (Thư, Câu 2/3): `Thu-Mem03-Ex02`
+    - Thành viên 4 (Nhi, Câu 2/3): `Nhi-Mem04-Ex03`
+    - Thành viên 5 (Tú Anh, Câu 1/4): `TuAnh-Mem05-Ex04`
+- Khi làm xong và cần gửi cho nhóm xem hoặc ghép code:
+  - Tạo thêm nhánh hậu tố **`-ToView`** từ nhánh cá nhân (ví dụ: `Tai-Mem01-Ex01-ToView`, `Thu-Mem03-Ex02-ToView`).
+  - Push nhánh `-ToView` lên remote để thành viên khác `git fetch` và `git checkout` về xem.
+- Không sửa code trực tiếp trên nhánh đang làm của thành viên khác.
 
 ---
 
-## 3. Quy ước thông điệp Commit
+## 2. Quy ước thông điệp Commit
 
-Viết theo dạng `<type>: <mô tả ngắn hành động>`, ưu tiên động từ nguyên mẫu:
-
-- `feat:`: Thêm chức năng mới. Ví dụ: `feat: implement Miller-Rabin primality test for RSA`
-- `fix:`: Sửa lỗi logic hoặc giao diện. Ví dụ: `fix: validate chunk index before AES-GCM decrypt`
-- `docs:`: Sửa tài liệu, README, hướng dẫn. Ví dụ: `docs: add sequence diagrams for upload and share flows`
-- `test:` / `refactor:` / `chore:` (tùy chọn): Bổ sung unit test, tối ưu cấu trúc, cập nhật cấu hình.
+Viết ngắn gọn theo mẫu `<type>: <mô tả hành động>`:
+- `feat:`: Thêm chức năng mới (ví dụ: `feat: implement custom Miller-Rabin RSA keygen`)
+- `fix:`: Sửa lỗi (ví dụ: `fix: check SHA-256 mismatch when downloading chunk`)
+- `docs:`: Cập nhật tài liệu, báo cáo (ví dụ: `docs: add team integration guide`)
+- `test:` / `chore:`: Thêm unit test hoặc cập nhật cấu hình môi trường.
 
 ---
 
-## 4. Phân quyền file theo đầu việc (Tránh conflict)
+## 3. Phân quyền file (Tránh merge conflict)
 
-Mỗi thành viên chỉ chỉnh sửa đúng file được giao dưới đây. Không sửa chéo file backend của người khác nếu chưa trao đổi trước.
+Mỗi thành viên chỉ sửa đúng file service/socket được giao; không sửa chéo file của bạn khác khi chưa thống nhất:
 
 | Thành viên / Nhiệm vụ | File sở hữu chính |
 |---|---|
-| Câu 1 (Tài): Auth, Session, Flask & Toàn bộ UI | `backend/services/auth_service.py`, `backend/config.py`, thư mục UI/Route |
+| Tài (Mem 01): Flask Core, Auth, Toàn bộ Web & Desktop UI, SSL | `backend/models/`, `backend/services/auth_service.py`, `backend/routes/`, `backend/templates/`, `backend/static/`, `desktop_app/`, `certs/generate_certs.py` |
 | Câu 1 (Nhóm Cipher 1): Caesar, Vigenère, Rail Fence, Brute-force | `backend/services/cipher_group1_service.py` |
 | Câu 1 (Nhóm Cipher 2): Playfair, Transposition, Tần suất | `backend/services/cipher_group2_service.py` |
 | Câu 2 (Nhóm RSA): Miller-Rabin, RSA, Quản lý khóa, Ký/Xác minh | `backend/services/rsa_service.py` |
 | Câu 2 (Nhóm ECC): ECDSA/ECDH, Mã hóa lai, Benchmark | `backend/services/ecc_hybrid_service.py` |
-| Câu 3 (Tích hợp chữ ký): SHA-256, Ký/Xác minh manifest | `backend/services/file_sign_service.py` |
-| Câu 3 (Mạng Socket/WS): Server/Client truyền chunk | `backend/sockets/file_transfer_ws.py` |
-| Câu 3 (Bảo mật kênh & Chia sẻ): DH, AES-GCM, Nonce, Share/Revoke | `backend/services/file_crypto_share_service.py` |
+| Câu 3 (Chữ ký tệp): Ký/Xác minh manifest SHA-256 | `backend/services/file_sign_service.py` |
+| Câu 3 (WebSocket): Server/Client truyền chunk | `backend/sockets/file_transfer_ws.py` |
+| Câu 3 (DH, AES-GCM, Chia sẻ): DH, GCM, Nonce, Re-wrap khóa | `backend/services/file_crypto_share_service.py` |
 | Câu 4 (Task 1): Base64, Steganography LSB PNG | `backend/services/stego_service.py` |
 | Câu 4 (Task 3): psutil, Audit Log, Telegram, Rate Limit | `backend/services/monitoring_service.py` |
 | Câu 4 (Task 4): Port Scanner, Scapy, Lab test | `backend/services/scanner_lab_service.py` |
 
-Quy tắc bảo mật và file dùng chung:
-1. Sau khi clone repo, copy `.env.example` thành `.env` trên máy cá nhân rồi điền token/khóa riêng. Không bao giờ commit `.env`, `*.db`, `*.sqlite3`, `certs/*.pem`, `certs/*.key`, `uploads/*`, `logs/*.log`.
-2. Không gom import tất cả service vào `backend/services/__init__.py`. Mỗi module cần dùng service nào thì import thẳng từ file đó (ví dụ: `from backend.services.auth_service import AuthService`).
-3. Chỉ người phụ trách chung (Tài) hoặc người được thống nhất mới cập nhật `requirements.txt` và `backend/config.py`.
+Quy tắc file dùng chung và bảo mật:
+1. Không gom import tất cả service vào `backend/services/__init__.py`. Mỗi file import trực tiếp module cần dùng.
+2. Luôn giữ bản copy `.env` cục bộ từ `.env.example`. Không bao giờ commit `.env`, `*.db`, `*.sqlite3`, `certs/*.pem`, `certs/*.key`, `uploads/*` (ngoại trừ `.gitkeep`), `logs/*.log`.
 
 ---
 
-## 5. Quy trình 6 bước làm việc và Pull Request
+## 4. Các bước làm việc hằng ngày
 
-### Bước 1: Clone repo và tạo `.env` cục bộ (chỉ làm lần đầu)
+### Bước 1: Clone repo và cấu hình `.env` (lần đầu)
 ```bash
 git clone https://github.com/tiegyen/Project-AIS.git
 cd Project-AIS
 cp .env.example .env
 ```
 
-### Bước 2: Kéo nhánh `dev` mới nhất và tạo nhánh cá nhân
+### Bước 2: Tạo nhánh cá nhân từ `main`
 ```bash
-git checkout dev
-git pull origin dev
-git checkout -b feat/ten-chuc-nang
+git checkout main
+git pull origin main
+git checkout -b TenBan-MemXX-ExYY
 ```
 
 ### Bước 3: Code và kiểm tra trước khi commit
 ```bash
 git status
-python -m compileall -q backend
+python -m compileall -q backend desktop_app tests
+python -m pytest -v
 ```
-Đảm bảo danh sách file thay đổi không có `.env`, file `.db`, khóa riêng hoặc ảnh upload thử nghiệm.
+Kiểm tra `git status` để chắc chắn không dính `.env`, `*.db`, khóa riêng hay tệp upload thử nghiệm.
 
-### Bước 4: Commit đúng chuẩn
+### Bước 4: Commit và đẩy nhánh cá nhân
 ```bash
 git add backend/services/ten_file_cua_ban.py
 git commit -m "feat: mo ta ngan gon chuc nang"
+git push -u origin TenBan-MemXX-ExYY
 ```
 
-### Bước 5: Đồng bộ với `dev` rồi mới push
+### Bước 5: Tạo nhánh `-ToView` khi hoàn thành để nhóm xem
+```bash
+git checkout -b TenBan-MemXX-ExYY-ToView
+git push -u origin TenBan-MemXX-ExYY-ToView
+```
+Sau khi push xong nhánh `-ToView`, quay lại nhánh làm việc chính (`git checkout TenBan-MemXX-ExYY`) và gửi tên nhánh `-ToView` lên nhóm.
+
+### Bước 6: Xem code từ nhánh `-ToView` của thành viên khác
 ```bash
 git fetch origin
-git rebase origin/dev
-git push -u origin feat/ten-chuc-nang
+git checkout -b preview-tai origin/Tai-Mem01-Ex01-ToView
 ```
-Nếu có conflict khi rebase, giải quyết cục bộ trên máy, chạy lại test rồi `git rebase --continue`.
-
-### Bước 6: Mở Pull Request vào `dev` trước khi merge vào `main`
-1. Trên GitHub/GitLab, tạo Pull Request với **base = `dev`** và **compare = `feat/ten-chuc-nang`**.
-2. Tag ít nhất 1 thành viên liên quan (hoặc Tài nếu có đụng API/UI) review và test.
-3. Sau khi toàn bộ tính năng trên `dev` chạy ổn định cho từng mốc (Câu 1, 2, 3, 4), nhóm trưởng mới tạo PR từ **`dev` vào `main`**.
 
 ---
 
-## 6. Xử lý nhanh các lỗi thường gặp
-
-- **Lỡ `git add .env` hoặc khóa bí mật trước khi commit**:
-  ```bash
-  git restore --staged .env
-  ```
-- **Lỡ sửa nhầm file của thành viên khác khi chưa commit**:
-  ```bash
-  git checkout -- backend/services/file_nguoi_khac.py
-  ```
-- **Muốn kiểm tra file nào đang bị `.gitignore` chặn**:
-  ```bash
-  git status --ignored
-  ```
+## 5. Xử lý nhanh sự cố
+- Lỡ `git add .env` trước khi commit: `git restore --staged .env`
+- Lỡ sửa nhầm file của thành viên khác: `git checkout -- duong_dan_file`
+- Kiểm tra file bị `.gitignore` bỏ qua: `git status --ignored`

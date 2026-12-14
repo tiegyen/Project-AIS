@@ -1,0 +1,390 @@
+{% extends "base.html" %}
+
+{% block title %}Kho File Zero-Knowledge | Secure File Vault{% endblock %}
+{% block page_title %}Quản lý Kho File Mã hóa Zero-Knowledge & Chia sẻ{% endblock %}
+
+{% block content %}
+<div class="vault-alert vault-alert-info mb-4" role="status">
+  <svg class="icon-20 flex-shrink-0 mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+  </svg>
+  <div class="small">
+    <strong>Kiến trúc Zero-Knowledge:</strong> Server chỉ lưu trữ <strong>bản mã (ciphertext)</strong> trên đĩa,
+    <code class="text-vault-cyan">metadata_b64</code> và khóa phiên đã bọc (<code class="text-vault-cyan">owner_wrapped_key_b64</code> / <code class="text-vault-cyan">recipient_wrapped_key_b64</code>).
+    Khóa giải mã gốc (<code class="text-vault-cyan">file_key</code>) không bao giờ tồn tại ở dạng rõ trên server hoặc trang quản trị.
+  </div>
+</div>
+
+<div class="vault-card mb-4">
+  <div class="vault-card-body">
+    <div class="row g-3 align-items-end">
+      <div class="col-12 col-md-7">
+        <label for="fileSearchInput" class="form-label">Tìm kiếm tệp mã hóa</label>
+        <input id="fileSearchInput" type="search" class="form-control" placeholder="Tìm theo tên tệp, chủ sở hữu hoặc SHA-256..." />
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="fileVerifyFilter" class="form-label">Trạng thái xác minh</label>
+        <select id="fileVerifyFilter" class="form-select">
+          <option value="">Tất cả</option>
+          <option value="VALID">VALID</option>
+          <option value="PENDING">PENDING</option>
+          <option value="INVALID">INVALID</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-2 d-flex justify-content-md-end">
+        <button id="btnRefreshFiles" type="button" class="btn btn-vault-outline w-100">Làm mới</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="vault-card">
+  <div class="vault-card-header">
+    <h2 class="vault-card-title">
+      <svg class="icon-20 text-vault-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+      </svg>
+      <span>Danh sách Ciphertext Records</span>
+    </h2>
+    <span id="filesCountBadge" class="vault-badge vault-badge-cyan font-mono">0 files</span>
+  </div>
+  <div class="table-responsive">
+    <table class="vault-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Tên tệp gốc</th>
+          <th>Chủ sở hữu</th>
+          <th>Kích thước</th>
+          <th>SHA-256 Digest</th>
+          <th>Verify Status</th>
+          <th>Shares</th>
+          <th class="text-end">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody id="filesTableBody">
+        <tr>
+          <td colspan="8" class="text-center text-vault-muted py-4">Đang tải danh sách tệp...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Base64 Metadata Modal -->
+<div class="modal fade" id="metadataModal" tabindex="-1" aria-labelledby="metadataModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title h6 fw-bold" id="metadataModalLabel">Zero-Knowledge Metadata (Base64)</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body d-flex flex-column gap-3">
+        <div>
+          <div class="small text-vault-muted mb-1">Tệp & Đường dẫn Ciphertext</div>
+          <div id="metaFileTitle" class="font-mono small text-vault-cyan"></div>
+        </div>
+        <div>
+          <div class="small text-vault-muted mb-1">metadata_b64 (Encoded)</div>
+          <pre id="metaRawB64" class="vault-code-block mb-0"></pre>
+        </div>
+        <div>
+          <div class="small text-vault-muted mb-1">metadata_b64 (Decoded JSON Preview)</div>
+          <pre id="metaDecodedJson" class="vault-code-block mb-0"></pre>
+        </div>
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <div class="small text-vault-muted mb-1">SHA-256 Hash</div>
+            <div id="metaSha256" class="vault-code-block py-2"></div>
+          </div>
+          <div class="col-12 col-md-6">
+            <div class="small text-vault-muted mb-1">Nonce Info</div>
+            <div id="metaNonceInfo" class="vault-code-block py-2"></div>
+          </div>
+        </div>
+        <div>
+          <div class="small text-vault-muted mb-1">Owner Wrapped Key (Base64 Ciphertext)</div>
+          <pre id="metaWrappedKey" class="vault-code-block mb-0"></pre>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-vault-outline" data-bs-dismiss="modal">Đóng</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Shares Modal -->
+<div class="modal fade" id="sharesModal" tabindex="-1" aria-labelledby="sharesModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title h6 fw-bold" id="sharesModalLabel">Danh sách Chia sẻ Quyền Giải mã</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body">
+        <div id="sharesFileName" class="small font-mono text-vault-cyan mb-3"></div>
+        <div class="table-responsive">
+          <table class="vault-table">
+            <thead>
+              <tr>
+                <th>Người nhận</th>
+                <th>Wrapped Key (Preview)</th>
+                <th>Trạng thái</th>
+                <th>Thời gian</th>
+                <th class="text-end">Thu hồi</th>
+              </tr>
+            </thead>
+            <tbody id="sharesModalBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-vault-outline" data-bs-dismiss="modal">Đóng</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function (window, document) {
+  "use strict";
+
+  let allFiles = [];
+
+  function decodeB64Utf8(b64) {
+    if (!b64) return "(trống)";
+    try {
+      const binStr = window.atob(b64);
+      const bytes = Uint8Array.from(binStr, (m) => m.codePointAt(0));
+      const decoded = new TextDecoder().decode(bytes);
+      try {
+        return JSON.stringify(JSON.parse(decoded), null, 2);
+      } catch (_) {
+        return decoded;
+      }
+    } catch (_) {
+      return "(Base64 không hợp lệ)";
+    }
+  }
+
+  function renderVerifyBadge(status) {
+    const val = String(status || "PENDING").toUpperCase();
+    const esc = window.VaultUI.escapeHtml;
+    if (val === "VALID" || val === "VERIFIED") {
+      return `<span class="vault-badge vault-badge-green font-mono">${esc(val)}</span>`;
+    }
+    if (val === "INVALID" || val === "TAMPERED" || val === "FAILED") {
+      return `<span class="vault-badge vault-badge-red font-mono">${esc(val)}</span>`;
+    }
+    return `<span class="vault-badge vault-badge-amber font-mono">${esc(val)}</span>`;
+  }
+
+  function renderFiles() {
+    const query = (document.getElementById("fileSearchInput")?.value || "").trim().toLowerCase();
+    const verifyFilter = document.getElementById("fileVerifyFilter")?.value || "";
+    const tbody = document.getElementById("filesTableBody");
+    const badge = document.getElementById("filesCountBadge");
+
+    const filtered = allFiles.filter((f) => {
+      const hay = `${f.original_filename || ""} ${f.owner_username || ""} ${f.sha256_hash || ""}`.toLowerCase();
+      if (query && !hay.includes(query)) return false;
+      if (verifyFilter && String(f.verify_status || "").toUpperCase() !== verifyFilter) return false;
+      return true;
+    });
+
+    if (badge) badge.textContent = `${filtered.length} files`;
+    if (!tbody) return;
+
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="text-center text-vault-muted py-4">Không có tệp mã hóa nào.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered
+      .map((f) => {
+        const esc = window.VaultUI.escapeHtml;
+        const sha = f.sha256_hash || "";
+        const shortSha = sha.length > 16 ? `${sha.slice(0, 16)}...` : sha;
+        const shares = Array.isArray(f.shares) ? f.shares : [];
+        const activeShares = shares.filter((s) => !s.is_revoked).length;
+
+        return `
+          <tr>
+            <td class="font-mono text-vault-muted">#${esc(f.id)}</td>
+            <td>
+              <div class="fw-semibold">${esc(f.original_filename)}</div>
+              <div class="small text-vault-muted font-mono">${esc(window.VaultUI.formatDateTime(f.created_at))}</div>
+            </td>
+            <td class="fw-semibold">${esc(f.owner_username || `user#${f.owner_id}`)}</td>
+            <td class="font-mono small">${esc(window.VaultUI.formatBytes(f.file_size))}</td>
+            <td>
+              <div class="d-flex align-items-center gap-1">
+                <code class="small text-vault-cyan" title="${esc(sha)}">${esc(shortSha)}</code>
+                <button type="button" class="btn btn-sm btn-vault-outline py-0 px-2" data-action="copy-sha" data-id="${f.id}">Copy</button>
+              </div>
+            </td>
+            <td>${renderVerifyBadge(f.verify_status)}</td>
+            <td>
+              <button type="button" class="btn btn-sm btn-vault-outline font-mono" data-action="view-shares" data-id="${f.id}">
+                ${activeShares} active / ${shares.length}
+              </button>
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                <button type="button" class="btn btn-sm btn-vault-cyan" data-action="verify" data-id="${f.id}">Verify</button>
+                <button type="button" class="btn btn-sm btn-vault-outline" data-action="metadata" data-id="${f.id}">Metadata B64</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
+  async function loadFiles() {
+    try {
+      const res = await window.VaultUI.apiFetch("/api/files?scope=all&include_shares=1");
+      const data = res.data || {};
+      allFiles = Array.isArray(data) ? data : data.files || [];
+      renderFiles();
+    } catch (err) {
+      if (err.status === 401 || err.status === 403) {
+        window.location.href = "/admin/login";
+        return;
+      }
+      window.VaultUI.toast(err.message || "Không thể tải danh sách tệp.", "error");
+    }
+  }
+
+  function openMetadataModal(file) {
+    document.getElementById("metaFileTitle").textContent = `${file.original_filename} -> ${file.stored_path || ""}`;
+    document.getElementById("metaRawB64").textContent = file.metadata_b64 || "(trống)";
+    document.getElementById("metaDecodedJson").textContent = decodeB64Utf8(file.metadata_b64);
+    document.getElementById("metaSha256").textContent = file.sha256_hash || "-";
+    document.getElementById("metaNonceInfo").textContent = file.nonce_info || "-";
+    document.getElementById("metaWrappedKey").textContent = file.owner_wrapped_key_b64 || "(trống)";
+
+    const modalEl = document.getElementById("metadataModal");
+    if (modalEl && window.bootstrap) {
+      window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+  }
+
+  function renderSharesModalBody(file) {
+    const tbody = document.getElementById("sharesModalBody");
+    const shares = Array.isArray(file.shares) ? file.shares : [];
+    const esc = window.VaultUI.escapeHtml;
+
+    if (!tbody) return;
+    if (!shares.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center text-vault-muted py-3">Tệp này chưa chia sẻ cho người dùng khác.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = shares
+      .map((s) => {
+        const wrapped = s.recipient_wrapped_key_b64 || "";
+        const preview = wrapped.length > 22 ? `${wrapped.slice(0, 22)}...` : wrapped;
+        const badge = s.is_revoked
+          ? '<span class="vault-badge vault-badge-red">Revoked</span>'
+          : '<span class="vault-badge vault-badge-green">Active</span>';
+        const btn = s.is_revoked
+          ? '<button type="button" class="btn btn-sm btn-vault-outline" disabled>Đã thu hồi</button>'
+          : `<button type="button" class="btn btn-sm btn-vault-danger" data-revoke-file="${file.id}" data-share-id="${s.id}" data-recipient-id="${s.recipient_id}" data-recipient-name="${esc(s.recipient_username || "")}">Thu hồi</button>`;
+
+        return `
+          <tr>
+            <td class="fw-semibold">${esc(s.recipient_username || `user#${s.recipient_id}`)}</td>
+            <td class="font-mono small text-vault-muted">${esc(preview)}</td>
+            <td>${badge}</td>
+            <td class="font-mono small">${esc(window.VaultUI.formatDateTime(s.shared_at))}</td>
+            <td class="text-end">${btn}</td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
+  function openSharesModal(file) {
+    document.getElementById("sharesFileName").textContent = `Tệp #${file.id}: ${file.original_filename}`;
+    renderSharesModalBody(file);
+    const modalEl = document.getElementById("sharesModal");
+    if (modalEl && window.bootstrap) {
+      window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+  }
+
+  async function verifyFile(fileId) {
+    try {
+      const res = await window.VaultUI.apiFetch(`/api/files/${fileId}/verify`);
+      const valid = res.data?.valid;
+      const status = res.data?.verify_status || (valid ? "VALID" : "INVALID");
+      window.VaultUI.toast(`Kết quả xác minh file #${fileId}: ${status}`, valid ? "success" : "warn");
+      await loadFiles();
+    } catch (err) {
+      window.VaultUI.toast(err.message || "Lỗi xác minh chữ ký tệp.", "error");
+    }
+  }
+
+  async function revokeShare(fileId, shareId, recipientId, recipientName) {
+    try {
+      await window.VaultUI.apiFetch(`/api/files/${fileId}/revoke`, {
+        method: "POST",
+        body: {
+          share_id: Number(shareId),
+          recipient_id: Number(recipientId),
+          recipient_username: recipientName,
+        },
+      });
+      window.VaultUI.toast("Đã thu hồi quyền chia sẻ tệp.", "success");
+      await loadFiles();
+      const updatedFile = allFiles.find((f) => Number(f.id) === Number(fileId));
+      if (updatedFile) renderSharesModalBody(updatedFile);
+    } catch (err) {
+      window.VaultUI.toast(err.message || "Thu hồi chia sẻ thất bại.", "error");
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    loadFiles();
+
+    document.getElementById("fileSearchInput")?.addEventListener("input", renderFiles);
+    document.getElementById("fileVerifyFilter")?.addEventListener("change", renderFiles);
+    document.getElementById("btnRefreshFiles")?.addEventListener("click", loadFiles);
+
+    document.getElementById("filesTableBody")?.addEventListener("click", function (ev) {
+      const btn = ev.target.closest("button[data-action]");
+      if (!btn) return;
+      const action = btn.getAttribute("data-action");
+      const fileId = Number(btn.getAttribute("data-id"));
+      const file = allFiles.find((item) => Number(item.id) === fileId);
+      if (!file) return;
+
+      if (action === "copy-sha") {
+        window.VaultUI.copyText(file.sha256_hash || "", "SHA-256 hash");
+      } else if (action === "metadata") {
+        openMetadataModal(file);
+      } else if (action === "view-shares") {
+        openSharesModal(file);
+      } else if (action === "verify") {
+        verifyFile(fileId);
+      }
+    });
+
+    document.getElementById("sharesModalBody")?.addEventListener("click", function (ev) {
+      const btn = ev.target.closest("button[data-revoke-file]");
+      if (!btn) return;
+      revokeShare(
+        btn.getAttribute("data-revoke-file"),
+        btn.getAttribute("data-share-id"),
+        btn.getAttribute("data-recipient-id"),
+        btn.getAttribute("data-recipient-name")
+      );
+    });
+  });
+})(window, document);
+</script>
+{% endblock %}

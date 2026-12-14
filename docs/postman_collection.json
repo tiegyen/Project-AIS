@@ -1,0 +1,1005 @@
+{
+  "info": {
+    "_postman_id": "a7f2f7b0-9c44-4a38-9a91-6c4d5b202601",
+    "name": "Secure File Vault API",
+    "description": "Postman v2.1 collection for Secure File Vault (Auth, Ciphers, RSA/ECC/Hybrid Crypto, Zero-Knowledge Files, Admin Monitoring, and PNG LSB Steganography).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "key_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "file_id",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice\",\n  \"email\": \"alice@securevault.local\",\n  \"password\": \"AlicePass@2026\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login (Saves token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.success && body.data && body.data.token) {",
+                  "  pm.collectionVariables.set('token', body.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Current User (/me)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ciphers",
+      "item": [
+        {
+          "name": "Encrypt Text (Caesar/Vigenere/RailFence/Playfair/Transposition)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"algorithm\": \"caesar\",\n  \"plaintext\": \"SECURE FILE VAULT\",\n  \"key\": 3\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ciphers/encrypt",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ciphers",
+                "encrypt"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Decrypt Text",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"algorithm\": \"caesar\",\n  \"ciphertext\": \"VHFXUH ILOH YDXOW\",\n  \"key\": 3\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ciphers/decrypt",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ciphers",
+                "decrypt"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Caesar Brute-Force Crack",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ciphertext\": \"WKH YDXOW LV VHFXUH\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ciphers/caesar-crack",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ciphers",
+                "caesar-crack"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Character Frequency Analysis",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"SECURE FILE VAULT PROTECTS DATA\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ciphers/frequency",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ciphers",
+                "frequency"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crypto",
+      "item": [
+        {
+          "name": "List Keys",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/crypto/keys",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "crypto",
+                "keys"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Generate RSA Keypair",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"algorithm\": \"RSA\",\n  \"key_size\": 2048\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/crypto/keys",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "crypto",
+                "keys"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Generate ECC Keypair",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"algorithm\": \"ECC\",\n  \"curve\": \"SECP256R1\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/crypto/keys",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "crypto",
+                "keys"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Export Private Key (Passphrase Encrypted)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key_id\": {{key_id}},\n  \"passphrase\": \"StrongPass!2026\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/crypto/keys/export",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "crypto",
+                "keys",
+                "export"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Import Private Key",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"encrypted_bundle\": {\n    \"format\": \"SFV-ENC-KEY-V1\",\n    \"algorithm\": \"RSA\",\n    \"iterations\": 100000,\n    \"salt_b64\": \"<replace>\",\n    \"nonce_b64\": \"<replace>\",\n    \"ciphertext_b64\": \"<replace>\"\n  },\n  \"passphrase\": \"StrongPass!2026\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/crypto/keys/import",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "crypto",
+                "keys",
+                "import"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Revoke Key",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/crypto/keys/{{key_id}}/revoke",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "crypto",
+                "keys",
+                "{{key_id}}",
+                "revoke"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Sign Payload",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key_id\": {{key_id}},\n  \"data\": \"Sample digest or text to sign\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/crypto/sign",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "crypto",
+                "sign"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Verify Signature",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key_id\": {{key_id}},\n  \"data\": \"Sample digest or text to sign\",\n  \"signature_b64\": \"<signature_b64>\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/crypto/verify",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "crypto",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Hybrid Encrypt (AES-GCM + RSA/ECC)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipient_username\": \"user2\",\n  \"scheme\": \"ECC\",\n  \"plaintext\": \"Confidential hybrid message\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/crypto/hybrid/encrypt",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "crypto",
+                "hybrid",
+                "encrypt"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Hybrid Decrypt",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"private_key_pem\": \"<recipient_private_key_pem>\",\n  \"encrypted_bundle\": {\n    \"scheme\": \"ECC\",\n    \"nonce_b64\": \"<b64>\",\n    \"ciphertext_b64\": \"<b64>\",\n    \"ephemeral_public_pem\": \"<pem>\",\n    \"wrap_nonce_b64\": \"<b64>\",\n    \"wrapped_key_b64\": \"<b64>\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/crypto/hybrid/decrypt",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "crypto",
+                "hybrid",
+                "decrypt"
+              ]
+            }
+          }
+        },
+        {
+          "name": "RSA vs ECC Benchmark",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/crypto/benchmark?iterations=2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "crypto",
+                "benchmark"
+              ],
+              "query": [
+                {
+                  "key": "iterations",
+                  "value": "2"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Files",
+      "item": [
+        {
+          "name": "List Files",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/files",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "files"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upload Zero-Knowledge Ciphertext (JSON)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"original_filename\": \"vault_notes.txt\",\n  \"ciphertext_b64\": \"b3BhcXVlLWNpcGhlcnRleHQtYnl0ZXM=\",\n  \"metadata_b64\": \"eyJhbGdvIjoiQUVTLTI1Ni1HQ00ifQ==\",\n  \"nonce_info\": \"{\\\"base_nonce_b64\\\":\\\"AAAAAAAAAAA=\\\"}\",\n  \"owner_wrapped_key_b64\": \"d3JhcHBlZC1rZXktYjY0\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/files/upload",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "files",
+                "upload"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Download File (Binary)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/files/{{file_id}}/download",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "files",
+                "{{file_id}}",
+                "download"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Download File (JSON + Wrapped Key)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/files/{{file_id}}/download?format=json",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "files",
+                "{{file_id}}",
+                "download"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "json"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lookup Recipient Public Key",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/user2/public-key",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "user2",
+                "public-key"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Share File (Wrapped Key)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipient_username\": \"user2\",\n  \"recipient_wrapped_key_b64\": \"cmVjaXBpZW50LXdyYXBwZWQta2V5LWI2NA==\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/files/{{file_id}}/share",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "files",
+                "{{file_id}}",
+                "share"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Revoke File Share",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipient_username\": \"user2\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/files/{{file_id}}/revoke",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "files",
+                "{{file_id}}",
+                "revoke"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Verify File Integrity & Signature",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/files/{{file_id}}/verify",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "files",
+                "{{file_id}}",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete File",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/files/{{file_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "files",
+                "{{file_id}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "System Monitoring Metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/admin/monitoring",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "monitoring"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/admin/users?search=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"auditor\",\n  \"email\": \"auditor@securevault.local\",\n  \"password\": \"AuditPass@123\",\n  \"role\": \"user\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Unlock / Update User",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unlock\": true,\n  \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/users/2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                "2"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Audit Logs (JSON)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/admin/audit-logs?limit=50",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "audit-logs"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Export Audit Logs (CSV)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/admin/audit-logs?format=csv&limit=100",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "audit-logs"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "csv"
+                },
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Alert & Rate-Limit Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/admin/alerts",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "alerts"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stego",
+      "item": [
+        {
+          "name": "Encode LSB Stego PNG",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"image_b64\": \"<base64_cover_png>\",\n  \"mode\": \"backup_key\",\n  \"secret\": {\n    \"key_hint\": \"rsa-2048-backup\",\n    \"owner\": \"user1\"\n  },\n  \"use_base64\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/stego/encode",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "stego",
+                "encode"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Decode LSB Stego PNG",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"image_b64\": \"<base64_stego_png>\",\n  \"decode_base64\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/stego/decode",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "stego",
+                "decode"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

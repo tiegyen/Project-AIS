@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block title %}Quản lý Khóa RSA / ECC | Secure File Vault{% endblock %}
+{% block page_title %}Quản lý Khóa Công khai RSA / ECC & SHA-256 Fingerprint{% endblock %}
+
+{% block content %}
+<div class="vault-card mb-4">
+  <div class="vault-card-body">
+    <div class="row g-3 align-items-end">
+      <div class="col-12 col-md-5">
+        <label for="keySearchInput" class="form-label">Tìm kiếm khóa</label>
+        <input id="keySearchInput" type="search" class="form-control" placeholder="Tìm theo chủ sở hữu hoặc fingerprint..." />
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="keyAlgFilter" class="form-label">Thuật toán</label>
+        <select id="keyAlgFilter" class="form-select">
+          <option value="">Tất cả</option>
+          <option value="RSA">RSA</option>
+          <option value="ECC">ECC</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="keyStatusFilter" class="form-label">Trạng thái</label>
+        <select id="keyStatusFilter" class="form-select">
+          <option value="">Tất cả</option>
+          <option value="active">active</option>
+          <option value="revoked">revoked</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-2 d-flex justify-content-md-end">
+        <button id="btnRefreshKeys" type="button" class="btn btn-vault-outline w-100">Làm mới</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="vault-card">
+  <div class="vault-card-header">
+    <h2 class="vault-card-title">
+      <svg class="icon-20 text-vault-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
+      </svg>
+      <span>Danh sách Public Keys (Không lưu Private Key trên Server)</span>
+    </h2>
+    <span id="keysCountBadge" class="vault-badge vault-badge-cyan font-mono">0 keys</span>
+  </div>
+  <div class="table-responsive">
+    <table class="vault-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Chủ sở hữu</th>
+          <th>Thuật toán</th>
+          <th>Tham số</th>
+          <th>SHA-256 Fingerprint</th>
+          <th>Trạng thái</th>
+          <th>Ngày tạo</th>
+          <th class="text-end">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody id="keysTableBody">
+        <tr>
+          <td colspan="8" class="text-center text-vault-muted py-4">Đang tải danh sách khóa...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Public Key PEM Modal -->
+<div class="modal fade" id="pemModal" tabindex="-1" aria-labelledby="pemModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title h6 fw-bold" id="pemModalLabel">Chi tiết Public Key PEM</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body d-flex flex-column gap-3">
+        <div class="row g-2 small">
+          <div class="col-12 col-md-4">
+            <span class="text-vault-muted">Chủ sở hữu:</span>
+            <span id="pemOwner" class="fw-semibold ms-1">-</span>
+          </div>
+          <div class="col-12 col-md-4">
+            <span class="text-vault-muted">Thuật toán:</span>
+            <span id="pemAlgorithm" class="font-mono ms-1">-</span>
+          </div>
+          <div class="col-12 col-md-4">
+            <span class="text-vault-muted">Trạng thái:</span>
+            <span id="pemStatus" class="font-mono ms-1">-</span>
+          </div>
+        </div>
+        <div>
+          <div class="small text-vault-muted mb-1">SHA-256 Fingerprint</div>
+          <div id="pemFingerprint" class="vault-code-block py-2"></div>
+        </div>
+        <div>
+          <div class="small text-vault-muted mb-1">Public Key (PEM)</div>
+          <pre id="pemContent" class="vault-code-block mb-0"></pre>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCopyPem" type="button" class="btn btn-vault-cyan">Sao chép PEM</button>
+        <button type="button" class="btn btn-vault-outline" data-bs-dismiss="modal">Đóng</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function (window, document) {
+  "use strict";
+
+  let allKeys = [];
+  let selectedPem = "";
+
+  function renderKeys() {
+    const query = (document.getElementById("keySearchInput")?.value || "").trim().toLowerCase();
+    const algFilter = document.getElementById("keyAlgFilter")?.value || "";
+    const statusFilter = document.getElementById("keyStatusFilter")?.value || "";
+    const tbody = document.getElementById("keysTableBody");
+    const countBadge = document.getElementById("keysCountBadge");
+
+    const filtered = allKeys.filter((k) => {
+      const hay = `${k.owner_username || ""} ${k.fingerprint || ""} ${k.algorithm || ""}`.toLowerCase();
+      if (query && !hay.includes(query)) return false;
+      if (algFilter && String(k.algorithm).toUpperCase() !== algFilter) return false;
+      if (statusFilter && k.status !== statusFilter) return false;
+      return true;
+    });
+
+    if (countBadge) countBadge.textContent = `${filtered.length} keys`;
+    if (!tbody) return;
+
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="text-center text-vault-muted py-4">Không có khóa phù hợp.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered
+      .map((k) => {
+        const esc = window.VaultUI.escapeHtml;
+        const fp = k.fingerprint || "";
+        const shortFp = fp.length > 35 ? `${fp.slice(0, 35)}...` : fp;
+        const statusBadge =
+          k.status === "active"
+            ? '<span class="vault-badge vault-badge-green font-mono">active</span>'
+            : '<span class="vault-badge vault-badge-red font-mono">revoked</span>';
+        const revokeBtn =
+          k.status === "active"
+            ? `<button type="button" class="btn btn-sm btn-vault-danger" data-action="revoke" data-id="${k.id}">Thu hồi</button>`
+            : `<button type="button" class="btn btn-sm btn-vault-outline" disabled>Đã thu hồi</button>`;
+
+        return `
+          <tr>
+            <td class="font-mono text-vault-muted">#${esc(k.id)}</td>
+            <td class="fw-semibold">${esc(k.owner_username || `user#${k.user_id}`)}</td>
+            <td><span class="vault-badge vault-badge-cyan font-mono">${esc(k.algorithm)}</span></td>
+            <td class="font-mono">${esc(k.key_size_or_curve)}</td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <code class="small text-vault-green" title="${esc(fp)}">${esc(shortFp)}</code>
+                <button type="button" class="btn btn-sm btn-vault-outline py-0 px-2" data-action="copy-fp" data-id="${k.id}">Copy</button>
+              </div>
+            </td>
+            <td>${statusBadge}</td>
+            <td class="font-mono small">${esc(window.VaultUI.formatDateTime(k.created_at))}</td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+                <button type="button" class="btn btn-sm btn-vault-cyan" data-action="view-pem" data-id="${k.id}">Xem PEM</button>
+                ${revokeBtn}
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
+  async function loadKeys() {
+    try {
+      const res = await window.VaultUI.apiFetch("/api/crypto/keys?scope=all");
+      const data = res.data || {};
+      allKeys = Array.isArray(data) ? data : data.keys || [];
+      renderKeys();
+    } catch (err) {
+      if (err.status === 401 || err.status === 403) {
+        window.location.href = "/admin/login";
+        return;
+      }
+      window.VaultUI.toast(err.message || "Không thể tải danh sách khóa.", "error");
+    }
+  }
+
+  async function revokeKey(keyId) {
+    try {
+      await window.VaultUI.apiFetch(`/api/crypto/keys/${keyId}/revoke`, {
+        method: "POST",
+      });
+      window.VaultUI.toast(`Đã thu hồi khóa #${keyId}.`, "success");
+      await loadKeys();
+    } catch (err) {
+      window.VaultUI.toast(err.message || "Thu hồi khóa thất bại.", "error");
+    }
+  }
+
+  function showPemModal(key) {
+    selectedPem = key.public_key_pem || "";
+    document.getElementById("pemOwner").textContent = key.owner_username || `user#${key.user_id}`;
+    document.getElementById("pemAlgorithm").textContent = `${key.algorithm} (${key.key_size_or_curve})`;
+    document.getElementById("pemStatus").textContent = key.status;
+    document.getElementById("pemFingerprint").textContent = key.fingerprint || "";
+    document.getElementById("pemContent").textContent = selectedPem;
+
+    const modalEl = document.getElementById("pemModal");
+    if (modalEl && window.bootstrap) {
+      window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    loadKeys();
+
+    document.getElementById("keySearchInput")?.addEventListener("input", renderKeys);
+    document.getElementById("keyAlgFilter")?.addEventListener("change", renderKeys);
+    document.getElementById("keyStatusFilter")?.addEventListener("change", renderKeys);
+    document.getElementById("btnRefreshKeys")?.addEventListener("click", loadKeys);
+
+    document.getElementById("btnCopyPem")?.addEventListener("click", function () {
+      window.VaultUI.copyText(selectedPem, "Public Key PEM");
+    });
+
+    document.getElementById("keysTableBody")?.addEventListener("click", function (ev) {
+      const btn = ev.target.closest("button[data-action]");
+      if (!btn) return;
+      const action = btn.getAttribute("data-action");
+      const keyId = Number(btn.getAttribute("data-id"));
+      const key = allKeys.find((item) => Number(item.id) === keyId);
+      if (!key) return;
+
+      if (action === "copy-fp") {
+        window.VaultUI.copyText(key.fingerprint || "", "SHA-256 fingerprint");
+      } else if (action === "view-pem") {
+        showPemModal(key);
+      } else if (action === "revoke") {
+        revokeKey(keyId);
+      }
+    });
+  });
+})(window, document);
+</script>
+{% endblock %}

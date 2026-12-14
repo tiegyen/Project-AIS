@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Đăng nhập Quản trị | Secure File Vault{% endblock %}
+
+{% block body %}
+<div class="vault-auth-page">
+  <div class="vault-auth-card">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div class="d-flex align-items-center gap-2">
+        <span class="vault-brand-icon" aria-hidden="true">
+          <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-3z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12l1.75 1.75L14.75 10" />
+          </svg>
+        </span>
+        <div>
+          <div class="vault-brand-title">Secure File Vault</div>
+          <div class="vault-brand-subtitle">Admin Control Portal</div>
+        </div>
+      </div>
+
+      {% if is_https %}
+      <span class="vault-badge vault-badge-green">
+        <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+        <span class="font-mono">HTTPS</span>
+      </span>
+      {% else %}
+      <span class="vault-badge vault-badge-amber">
+        <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+        </svg>
+        <span class="font-mono">HTTP</span>
+      </span>
+      {% endif %}
+    </div>
+
+    <h1 class="h5 fw-bold mb-1">Đăng nhập Quản trị viên</h1>
+    <p class="small text-vault-muted mb-4">
+      Xác thực tài khoản có quyền <span class="font-mono text-vault-cyan">admin</span> để truy cập bảng điều khiển bảo mật.
+    </p>
+
+    {% if error_message %}
+    <div class="vault-alert {{ 'vault-alert-warn' if error_code == 'FORBIDDEN_ROLE' else 'vault-alert-danger' }} mb-3" role="alert">
+      <svg class="icon-20 flex-shrink-0 mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        {% if error_code == 'ACCOUNT_LOCKED' %}
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        {% else %}
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+        {% endif %}
+      </svg>
+      <div>
+        <div class="fw-semibold small">
+          {% if error_code == 'ACCOUNT_LOCKED' %}Tài khoản tạm khóa (HTTP 423){% elif error_code == 'FORBIDDEN_ROLE' %}Không đủ quyền truy cập{% else %}Xác thực thất bại{% endif %}
+        </div>
+        <div class="small mt-1">{{ error_message }}</div>
+      </div>
+    </div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('web_admin.admin_login') }}" novalidate>
+      <div class="mb-3">
+        <label for="loginUsername" class="form-label">Tên đăng nhập</label>
+        <input
+          id="loginUsername"
+          name="username"
+          type="text"
+          class="form-control"
+          placeholder="admin"
+          value="{{ username or '' }}"
+          autocomplete="username"
+          required
+          autofocus
+        />
+      </div>
+
+      <div class="mb-4">
+        <label for="loginPassword" class="form-label">Mật khẩu</label>
+        <div class="input-group">
+          <input
+            id="loginPassword"
+            name="password"
+            type="password"
+            class="form-control"
+            placeholder="Nhập mật khẩu"
+            autocomplete="current-password"
+            required
+          />
+          <button
+            id="togglePasswordBtn"
+            type="button"
+            class="btn btn-vault-outline"
+            aria-label="Hiện hoặc ẩn mật khẩu"
+          >
+            <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-vault-primary w-100 py-2 d-inline-flex align-items-center justify-content-center gap-2">
+        <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
+        </svg>
+        <span>Đăng nhập vào Dashboard</span>
+      </button>
+    </form>
+
+    <hr class="border-secondary opacity-25 my-4" />
+
+    <div class="d-flex align-items-center justify-content-between small">
+      <a href="{{ url_for('web_admin.cipher_lab') }}" class="d-inline-flex align-items-center gap-1 text-vault-cyan">
+        <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+        </svg>
+        <span>Mở Cipher Lab (Công khai)</span>
+      </a>
+      <span class="text-vault-muted font-mono" style="font-size: 0.72rem;">Lockout Guard Active</span>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const pwdInput = document.getElementById("loginPassword");
+    const toggleBtn = document.getElementById("togglePasswordBtn");
+    if (pwdInput && toggleBtn) {
+      toggleBtn.addEventListener("click", function () {
+        const isPwd = pwdInput.type === "password";
+        pwdInput.type = isPwd ? "text" : "password";
+      });
+    }
+  });
+</script>
+{% endblock %}

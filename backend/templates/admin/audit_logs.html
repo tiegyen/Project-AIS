@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}Nhật ký Audit Logs | Secure File Vault{% endblock %}
+{% block page_title %}Nhật ký Bảo mật (Audit Logs) & Xuất CSV{% endblock %}
+
+{% block content %}
+<div class="vault-card mb-4">
+  <div class="vault-card-body">
+    <form id="auditFilterForm" class="row g-3 align-items-end">
+      <div class="col-12 col-md-3">
+        <label for="filterAction" class="form-label">Hành động (Action)</label>
+        <input id="filterAction" list="auditActionOptions" type="text" class="form-control font-mono" placeholder="VD: LOGIN_FAILED" />
+        <datalist id="auditActionOptions">
+          <option value="LOGIN_SUCCESS"></option>
+          <option value="LOGIN_FAILED"></option>
+          <option value="ACCOUNT_LOCKED"></option>
+          <option value="LOGOUT"></option>
+          <option value="FILE_UPLOAD"></option>
+          <option value="FILE_DOWNLOAD"></option>
+          <option value="FILE_SHARE"></option>
+          <option value="FILE_REVOKE"></option>
+          <option value="KEY_GENERATE"></option>
+          <option value="KEY_REVOKE"></option>
+        </datalist>
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="filterLevel" class="form-label">Mức độ (Level)</label>
+        <select id="filterLevel" class="form-select">
+          <option value="">Tất cả</option>
+          <option value="INFO">INFO</option>
+          <option value="WARNING">WARNING</option>
+          <option value="ERROR">ERROR</option>
+          <option value="CRITICAL">CRITICAL</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="filterUsername" class="form-label">Username</label>
+        <input id="filterUsername" type="text" class="form-control" placeholder="VD: admin, user1..." />
+      </div>
+      <div class="col-12 col-md-4 d-flex flex-wrap justify-content-md-end gap-2">
+        <button type="submit" class="btn btn-vault-primary">Lọc logs</button>
+        <button id="btnResetFilters" type="button" class="btn btn-vault-outline">Đặt lại</button>
+        <a id="btnExportCsv" href="/api/admin/audit-logs?format=csv" class="btn btn-vault-cyan d-inline-flex align-items-center gap-1">
+          <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          <span>Tải CSV</span>
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<section class="vault-card">
+  <div class="vault-card-header">
+    <h2 class="vault-card-title">
+      <svg class="icon-20 text-vault-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+      </svg>
+      <span>Dòng thời gian Sự kiện Bảo mật</span>
+    </h2>
+    <span id="logsCountBadge" class="vault-badge vault-badge-cyan font-mono">0 events</span>
+  </div>
+  <div class="table-responsive">
+    <table class="vault-table">
+      <thead>
+        <tr>
+          <th>Thời gian (UTC/Local)</th>
+          <th>Username</th>
+          <th>Action</th>
+          <th>Level</th>
+          <th>IP Address</th>
+          <th>Chi tiết</th>
+        </tr>
+      </thead>
+      <tbody id="auditLogsTableBody">
+        <tr>
+          <td colspan="6" class="text-center text-vault-muted py-4">Đang tải nhật ký hệ thống...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function (window, document) {
+  "use strict";
+
+  function buildQueryParams() {
+    const params = new URLSearchParams();
+    const action = (document.getElementById("filterAction")?.value || "").trim();
+    const level = (document.getElementById("filterLevel")?.value || "").trim();
+    const username = (document.getElementById("filterUsername")?.value || "").trim();
+
+    if (action) params.set("action", action);
+    if (level) params.set("level", level);
+    if (username) params.set("username", username);
+    return params;
+  }
+
+  function updateCsvHref(params) {
+    const csvParams = new URLSearchParams(params.toString());
+    csvParams.set("format", "csv");
+    const link = document.getElementById("btnExportCsv");
+    if (link) link.href = `/api/admin/audit-logs?${csvParams.toString()}`;
+  }
+
+  function renderLevelBadge(level) {
+    const norm = String(level || "INFO").toUpperCase();
+    const esc = window.VaultUI.escapeHtml;
+    let cls = "vault-badge-cyan";
+    if (["CRITICAL", "ERROR"].includes(norm)) cls = "vault-badge-red";
+    else if (["WARN", "WARNING"].includes(norm)) cls = "vault-badge-amber";
+    return `<span class="vault-badge ${cls} font-mono">${esc(norm)}</span>`;
+  }
+
+  async function loadAuditLogs() {
+    const params = buildQueryParams();
+    updateCsvHref(params);
+
+    const qs = params.toString();
+    const url = qs ? `/api/admin/audit-logs?${qs}` : "/api/admin/audit-logs";
+    const tbody = document.getElementById("auditLogsTableBody");
+    const countBadge = document.getElementById("logsCountBadge");
+
+    try {
+      const res = await window.VaultUI.apiFetch(url);
+      const data = res.data || {};
+      const logs = Array.isArray(data) ? data : data.logs || data.items || [];
+
+      if (countBadge) countBadge.textContent = `${logs.length} events`;
+      if (!tbody) return;
+
+      if (!logs.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-vault-muted py-4">Không có bản ghi nhật ký nào phù hợp.</td></tr>';
+        return;
+      }
+
+      const esc = window.VaultUI.escapeHtml;
+      tbody.innerHTML = logs
+        .map((log) => {
+          return `
+            <tr>
+              <td class="font-mono small text-nowrap">${esc(window.VaultUI.formatDateTime(log.created_at))}</td>
+              <td class="fw-semibold">${esc(log.username || "anonymous")}</td>
+              <td class="font-mono text-vault-cyan">${esc(log.action)}</td>
+              <td>${renderLevelBadge(log.level)}</td>
+              <td class="font-mono small text-vault-muted">${esc(log.ip_address || "-")}</td>
+              <td class="small">${esc(log.details || "")}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    } catch (err) {
+      if (err.status === 401 || err.status === 403) {
+        window.location.href = "/admin/login";
+        return;
+      }
+      window.VaultUI.toast(err.message || "Không thể tải nhật ký kiểm tra.", "error");
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    loadAuditLogs();
+
+    document.getElementById("auditFilterForm")?.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      loadAuditLogs();
+    });
+
+    document.getElementById("btnResetFilters")?.addEventListener("click", function () {
+      document.getElementById("filterAction").value = "";
+      document.getElementById("filterLevel").value = "";
+      document.getElementById("filterUsername").value = "";
+      loadAuditLogs();
+    });
+  });
+})(window, document);
+</script>
+{% endblock %}

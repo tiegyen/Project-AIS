@@ -1,0 +1,688 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>KeyCryptoView</class>
+ <widget class="QWidget" name="KeyCryptoView">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1040</width>
+    <height>740</height>
+   </rect>
+  </property>
+  <layout class="QVBoxLayout" name="keyCryptoRootLayout">
+   <property name="spacing">
+    <number>12</number>
+   </property>
+   <property name="leftMargin">
+    <number>18</number>
+   </property>
+   <property name="topMargin">
+    <number>16</number>
+   </property>
+   <property name="rightMargin">
+    <number>18</number>
+   </property>
+   <property name="bottomMargin">
+    <number>16</number>
+   </property>
+   <item>
+    <widget class="QTabWidget" name="tabCryptoSections">
+     <property name="currentIndex">
+      <number>0</number>
+     </property>
+     <widget class="QWidget" name="tabKeys">
+      <attribute name="title">
+       <string>Key Management</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="keysTabLayout">
+       <property name="spacing">
+        <number>10</number>
+       </property>
+       <property name="leftMargin">
+        <number>14</number>
+       </property>
+       <property name="topMargin">
+        <number>14</number>
+       </property>
+       <property name="rightMargin">
+        <number>14</number>
+       </property>
+       <property name="bottomMargin">
+        <number>14</number>
+       </property>
+       <item>
+        <layout class="QHBoxLayout" name="keygenRowLayout">
+         <property name="spacing">
+          <number>8</number>
+         </property>
+         <item>
+          <widget class="QLabel" name="lblKeyAlgo">
+           <property name="text">
+            <string>Algorithm:</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="cmbKeyAlgo"/>
+         </item>
+         <item>
+          <widget class="QLabel" name="lblKeySize">
+           <property name="text">
+            <string>Size / Curve:</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="cmbKeySize"/>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnGenerateKey">
+           <property name="text">
+            <string>Generate Keypair</string>
+           </property>
+           <property name="variant" stdset="0">
+            <string>primary</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnRefreshKeys">
+           <property name="text">
+            <string>Refresh</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnRevokeKey">
+           <property name="text">
+            <string>Revoke Selected</string>
+           </property>
+           <property name="variant" stdset="0">
+            <string>danger</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="keygenSpacer">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="tblKeys">
+         <property name="editTriggers">
+          <set>QAbstractItemView::NoEditTriggers</set>
+         </property>
+         <property name="selectionBehavior">
+          <enum>QAbstractItemView::SelectRows</enum>
+         </property>
+         <property name="selectionMode">
+          <enum>QAbstractItemView::SingleSelection</enum>
+         </property>
+         <property name="alternatingRowColors">
+          <bool>true</bool>
+         </property>
+         <column>
+          <property name="text">
+           <string>ID</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Algorithm</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Size / Curve</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>SHA-256 Fingerprint</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Status</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Created At</string>
+          </property>
+         </column>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblFingerprint">
+         <property name="text">
+          <string>SHA-256 Fingerprint: -</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+         <property name="role" stdset="0">
+          <string>mono</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPlainTextEdit" name="txtPublicKeyPem">
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>120</height>
+          </size>
+         </property>
+         <property name="readOnly">
+          <bool>true</bool>
+         </property>
+         <property name="placeholderText">
+          <string>Selected public key PEM appears here...</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="exportImportLayout">
+         <property name="spacing">
+          <number>8</number>
+         </property>
+         <item>
+          <widget class="QLabel" name="lblKeyPassphrase">
+           <property name="text">
+            <string>Key Passphrase:</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLineEdit" name="txtKeyPassphrase">
+           <property name="echoMode">
+            <enum>QLineEdit::Password</enum>
+           </property>
+           <property name="placeholderText">
+            <string>Enter passphrase to encrypt/decrypt private key JSON</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnExportPrivateKey">
+           <property name="text">
+            <string>Export Private Key...</string>
+           </property>
+           <property name="variant" stdset="0">
+            <string>cyan</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnImportPrivateKey">
+           <property name="text">
+            <string>Import Private Key...</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblKeyActionStatus">
+         <property name="text">
+          <string>Ready.</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+         <property name="role" stdset="0">
+          <string>muted</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="tabSignVerify">
+      <attribute name="title">
+       <string>Digital Signature</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="signTabLayout">
+       <property name="spacing">
+        <number>10</number>
+       </property>
+       <property name="leftMargin">
+        <number>14</number>
+       </property>
+       <property name="topMargin">
+        <number>14</number>
+       </property>
+       <property name="rightMargin">
+        <number>14</number>
+       </property>
+       <property name="bottomMargin">
+        <number>14</number>
+       </property>
+       <item>
+        <layout class="QHBoxLayout" name="signFileRowLayout">
+         <item>
+          <widget class="QLabel" name="lblSignFile">
+           <property name="text">
+            <string>Target File:</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLineEdit" name="txtSignFilePath">
+           <property name="placeholderText">
+            <string>Optional: select a file to compute SHA-256 and sign/verify</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnBrowseSignFile">
+           <property name="text">
+            <string>Browse File...</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="cmbSignKey">
+           <property name="minimumSize">
+            <size>
+             <width>200</width>
+             <height>0</height>
+            </size>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblSignData">
+         <property name="text">
+          <string>Data / SHA-256 Digest Payload</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPlainTextEdit" name="txtSignData">
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>120</height>
+          </size>
+         </property>
+         <property name="placeholderText">
+          <string>Text or file digest to sign/verify (auto-populated when choosing a file)...</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblSignatureB64">
+         <property name="text">
+          <string>Digital Signature (Base64)</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPlainTextEdit" name="txtSignatureB64">
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>110</height>
+          </size>
+         </property>
+         <property name="placeholderText">
+          <string>Generated Base64 signature appears here; paste signature to verify...</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="signActionRow">
+         <item>
+          <widget class="QPushButton" name="btnSignData">
+           <property name="text">
+            <string>Sign Data / File</string>
+           </property>
+           <property name="variant" stdset="0">
+            <string>primary</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnVerifyData">
+           <property name="text">
+            <string>Verify Signature</string>
+           </property>
+           <property name="variant" stdset="0">
+            <string>cyan</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="signActionSpacer">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QLabel" name="lblVerifyBadge">
+           <property name="text">
+            <string>NOT VERIFIED</string>
+           </property>
+           <property name="status" stdset="0">
+            <string>neutral</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <spacer name="signTabSpacer">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>20</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="tabHybrid">
+      <attribute name="title">
+       <string>Hybrid Encryption (AES + RSA/ECC)</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="hybridTabLayout">
+       <property name="spacing">
+        <number>10</number>
+       </property>
+       <property name="leftMargin">
+        <number>14</number>
+       </property>
+       <property name="topMargin">
+        <number>14</number>
+       </property>
+       <property name="rightMargin">
+        <number>14</number>
+       </property>
+       <property name="bottomMargin">
+        <number>14</number>
+       </property>
+       <item>
+        <layout class="QHBoxLayout" name="recipientLookupLayout">
+         <item>
+          <widget class="QLabel" name="lblRecipientUser">
+           <property name="text">
+            <string>Recipient Username:</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLineEdit" name="txtRecipientUsername">
+           <property name="placeholderText">
+            <string>e.g. user2</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnLookupRecipientKey">
+           <property name="text">
+            <string>Fetch Recipient Public Key</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="lblHybridScheme">
+           <property name="text">
+            <string>Scheme:</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="cmbHybridScheme"/>
+         </item>
+         <item>
+          <widget class="QLabel" name="lblHybridKey">
+           <property name="text">
+            <string>Decrypt Key:</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="cmbHybridPrivateKey"/>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QPlainTextEdit" name="txtRecipientPubPem">
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>90</height>
+          </size>
+         </property>
+         <property name="placeholderText">
+          <string>Recipient public key PEM (fetched via /api/users/&lt;username&gt;/public-key or pasted)...</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="hybridFileLayout">
+         <item>
+          <widget class="QLineEdit" name="txtHybridFilePath">
+           <property name="placeholderText">
+            <string>Optional: choose a file to load/save plaintext bytes</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnBrowseHybridFile">
+           <property name="text">
+            <string>Browse File...</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="hybridPayloadRow">
+         <item>
+          <widget class="QPlainTextEdit" name="txtHybridPlaintext">
+           <property name="placeholderText">
+            <string>Plaintext data to hybrid-encrypt (or decrypted output)...</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPlainTextEdit" name="txtHybridEnvelope">
+           <property name="placeholderText">
+            <string>Hybrid encrypted JSON envelope (ciphertext_b64 + wrapped_key + metadata)...</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="hybridActionRow">
+         <item>
+          <widget class="QPushButton" name="btnHybridEncrypt">
+           <property name="text">
+            <string>Hybrid Encrypt (AES + Wrap Key)</string>
+           </property>
+           <property name="variant" stdset="0">
+            <string>primary</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnHybridDecrypt">
+           <property name="text">
+            <string>Hybrid Decrypt</string>
+           </property>
+           <property name="variant" stdset="0">
+            <string>cyan</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="lblHybridStatus">
+           <property name="text">
+            <string>Ready.</string>
+           </property>
+           <property name="wordWrap">
+            <bool>true</bool>
+           </property>
+           <property name="role" stdset="0">
+            <string>muted</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="tabBenchmark">
+      <attribute name="title">
+       <string>RSA vs ECC Benchmark</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="benchmarkTabLayout">
+       <property name="spacing">
+        <number>10</number>
+       </property>
+       <property name="leftMargin">
+        <number>14</number>
+       </property>
+       <property name="topMargin">
+        <number>14</number>
+       </property>
+       <property name="rightMargin">
+        <number>14</number>
+       </property>
+       <property name="bottomMargin">
+        <number>14</number>
+       </property>
+       <item>
+        <layout class="QHBoxLayout" name="benchControlRow">
+         <item>
+          <widget class="QLabel" name="lblBenchIterations">
+           <property name="text">
+            <string>Iterations:</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QSpinBox" name="spinBenchIterations">
+           <property name="minimum">
+            <number>1</number>
+           </property>
+           <property name="maximum">
+            <number>20</number>
+           </property>
+           <property name="value">
+            <number>3</number>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnRunBenchmark">
+           <property name="text">
+            <string>Run RSA vs ECC Benchmark</string>
+           </property>
+           <property name="variant" stdset="0">
+            <string>primary</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="benchSpacer">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="tblBenchmark">
+         <property name="editTriggers">
+          <set>QAbstractItemView::NoEditTriggers</set>
+         </property>
+         <property name="selectionBehavior">
+          <enum>QAbstractItemView::SelectRows</enum>
+         </property>
+         <property name="alternatingRowColors">
+          <bool>true</bool>
+         </property>
+         <column>
+          <property name="text">
+           <string>Algorithm</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Key Size (bits)</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Keygen (ms)</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Sign (ms)</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Verify (ms)</string>
+          </property>
+         </column>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblBenchmarkNote">
+         <property name="text">
+          <string>Compares equivalent security strength (e.g. RSA-2048/3072 vs ECC P-256/P-384) across keygen, sign, and verify latency.</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+         <property name="role" stdset="0">
+          <string>muted</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
