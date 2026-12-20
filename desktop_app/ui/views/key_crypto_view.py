@@ -63,7 +63,7 @@ class KeyCryptoView(QWidget):
         if self.cmbKeyAlgo.currentText().upper() == "RSA":
             self.cmbKeySize.addItems(["2048", "3072", "4096"])
         else:
-            self.cmbKeySize.addItems(["SECP256R1", "SECP384R1"])
+            self.cmbKeySize.addItems(["SECP256R1", "SECP384R1", "SECP521R1"])
 
     def refresh_data(self) -> None:
         """Load keys from REST API if authenticated."""
